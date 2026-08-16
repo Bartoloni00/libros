@@ -201,6 +201,18 @@ Knowledge is measured over weeks and months.
 - Multiple Knowledge Domains
 - Community Extensions
 
+# Code Architecture & SOLID Principles
+
+AthenaOS sigue una estructura modular aplicando los principios **SOLID** para garantizar la mantenibilidad, escalabilidad y separación de responsabilidades:
+
+### Estructura de Módulos (`AthenaOS/src/`)
+
+- **`book.rs` (Modelo de Dominio)**: Contiene la definición de datos base (`Book`). Cumple con la responsabilidad única (SRP) al centrarse solo en la representación del dominio.
+- **`scanner.rs` (Servicio de Lectura y Escaneo)**: Encargado de la localización, escaneo y filtrado de archivos compatibles en el sistema de archivos, aislando la lógica I/O.
+- **`ui.rs` (Capa de Presentación)**: Gestiona la interfaz en consola (TUI) mediante `ratatui` y `crossterm`, separando completamente la visualización de la lógica del sistema.
+- **`utils.rs` (Utilidades)**: Funciones auxiliares puras (formateo de tamaños, tipos de archivos) libres de efectos secundarios.
+- **`main.rs` (Punto de Entrada / Orquestador)**: Actúa únicamente como coordinador inicial, delegando las tareas en los módulos correspondientes.
+
 # Tech Stack
 
 - Rust
