@@ -60,7 +60,16 @@ fn parse_pdf(book: &Book) -> Result<Document, DocumentError> {
     let pdf = PdfDocument::open(&book.path)
         .map_err(|error| DocumentError::ParseError(error.to_string()))?;
 
-    let text = pdf.extract_text();
+    let words = pdf.extract_words();
+
+    let text = words
+        .iter()
+        .map(|word| word.text.as_str())
+        .collect::<Vec<_>>()
+        .join(" ");
+
+    println!("Palabras extraídas: {}", words.len());
+    println!("Caracteres extraídos: {}", text.len());
 
     Ok(Document {
         title: book.name.clone(),
@@ -94,7 +103,7 @@ pub fn extract_and_save(book: &Book) -> Result<PathBuf, DocumentError> {
     let output_path =
         documents_dir.join(format!("{file_name}.txt"));
 
-    fs::write(&output_path, document.markdown)
+    fs::write(&output_path, document.text)
         .map_err(|error| DocumentError::ParseError(error.to_string()))?;
 
     Ok(output_path)

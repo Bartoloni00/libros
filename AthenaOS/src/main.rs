@@ -28,8 +28,15 @@ fn main() -> io::Result<()> {
     let document = parse(book)
         .map_err(|error| io::Error::other(format!("{error:?}")))?;
 
-    enable_raw_mode()?;
+    println!("Título: {}", document.title);
+    println!("Caracteres: {}", document.text.len());
+    println!("Primeros 500 caracteres:\n{}", &document.text[..document.text.len().min(500)]);   
 
+    enable_raw_mode()?;
+    let output = document::extract_and_save(book)
+    .map_err(|error| io::Error::other(format!("{error:?}")))?;
+
+println!("Documento guardado en: {}", output.display());
     let mut stdout = io::stdout();
 
     execute!(stdout, EnterAlternateScreen)?;
