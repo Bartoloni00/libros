@@ -4,9 +4,9 @@ use std::path::PathBuf;
 use crate::book::Book;
 
 pub struct Document {
-    pub title: String,
+    /*pub title: String,
     pub pages: Option<u32>,
-    pub markdown: String,
+    pub markdown: String,*/
     pub text: String,
 }
 
@@ -36,6 +36,24 @@ pub enum DocumentError {
     ParseError(String),
 }
 
+use std::fmt;
+
+impl fmt::Display for DocumentError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            DocumentError::UnsupportedFormat => {
+                write!(f, "Formato de documento no soportado")
+            }
+            DocumentError::FileNotFound => {
+                write!(f, "Archivo no encontrado")
+            }
+            DocumentError::ParseError(error) => {
+                write!(f, "Error al analizar el documento: {error}")
+            }
+        }
+    }
+}
+
 pub fn parse(book: &Book) -> Result<Document, DocumentError> {
     match book
         .path
@@ -59,22 +77,14 @@ fn parse_pdf(book: &Book) -> Result<Document, DocumentError> {
 
     let pdf = PdfDocument::open(&book.path)
         .map_err(|error| DocumentError::ParseError(error.to_string()))?;
+    
 
-    let words = pdf.extract_words();
-
-    let text = words
-        .iter()
-        .map(|word| word.text.as_str())
-        .collect::<Vec<_>>()
-        .join(" ");
-
-    println!("Palabras extraídas: {}", words.len());
-    println!("Caracteres extraídos: {}", text.len());
+    let text = pdf.extract_text();
 
     Ok(Document {
-        title: book.name.clone(),
-        pages: None,
-        markdown: text.clone(),
+        /*title: book.name.clone(),
+        pages: Some(pdf.len() as u32),
+        markdown: text.clone(),*/
         text,
     })
 }
