@@ -1,9 +1,11 @@
 mod book;
+mod document;
 mod scanner;
 mod ui;
 mod utils;
 
 use std::io;
+use document::parse;
 
 use crossterm::{
     execute,
@@ -17,6 +19,14 @@ use ui::run_app;
 fn main() -> io::Result<()> {
     let books_path = dirs_path();
     let books = scan_books(&books_path)?;
+
+    let book = books
+        .iter()
+        .find(|book| book.name.contains("Clean Code ( PDFDrive.com ).pdf"))
+        .expect("No encontramos Clean Architecture");
+
+    let document = parse(book)
+        .map_err(|error| io::Error::other(format!("{error:?}")))?;
 
     enable_raw_mode()?;
 

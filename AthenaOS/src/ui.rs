@@ -7,12 +7,14 @@ use ratatui::{
 };
 use crate::book::Book;
 use crate::utils::{file_type, format_size};
+use crate::document::extract_and_save;
 
 pub fn run_app(
     terminal: &mut Terminal<CrosstermBackend<io::Stdout>>,
     books: Vec<Book>,
 ) -> io::Result<()> {
     let mut selected = 0;
+    let mut status_message = String::new();
 
     loop {
         terminal.draw(|frame| {
@@ -62,6 +64,12 @@ pub fn run_app(
                     String::new(),
                     "Path:".to_string(),
                     book.path.display().to_string(),
+                    String::new(),
+                    "Comandos:".to_string(),
+                    "e → Extraer documento".to_string(),
+                    "q → Salir".to_string(),
+                    String::new(),
+                    status_message.clone(),
                 ]
             } else {
                 vec!["Selecciona un libro para ver detalles.".to_string()]
@@ -87,8 +95,24 @@ pub fn run_app(
             if let Event::Key(key) = event::read()? {
                 match key.code {
                     KeyCode::Char('q') => return Ok(()),
+                    KeyCode::Char('e') => {
+                        if let Some(book) = books.get(selected) {
+                            match extract_and_save(book) {
+                                Ok(path) => {
+                                    status_message =
+                                        format!("✓ Guardado en {}", path.display());
+                                }
+                                Err(error) => {
+                                    status_message =
+                                        format!("✗ Error: {:?}", error);
+                                }
+                            }
+                        }
+                    }
                     KeyCode::Down => {
-                        selected += 1;
+                        if selected + 1 < books.len() {
+                            selected += 1;
+                        }
                     }
                     KeyCode::Up => {
                         selected = selected.saturating_sub(1);

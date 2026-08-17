@@ -2,6 +2,7 @@ use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
 use crate::book::Book;
+use crate::document::DocumentFormat;
 
 pub fn dirs_path() -> PathBuf {
     PathBuf::from(
@@ -14,13 +15,10 @@ pub fn dirs_path() -> PathBuf {
 }
 
 pub fn is_supported_file(path: &Path) -> bool {
-    matches!(
-        path.extension()
-            .and_then(|extension| extension.to_str())
-            .map(|extension| extension.to_lowercase())
-            .as_deref(),
-        Some("pdf" | "md" | "txt" | "docx")
-    )
+    path.extension()
+        .and_then(|extension| extension.to_str())
+        .and_then(DocumentFormat::from_extension)
+        .is_some()
 }
 
 pub fn scan_books(path: &Path) -> io::Result<Vec<Book>> {
